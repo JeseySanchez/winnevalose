@@ -1,0 +1,2518 @@
+/* ============================================
+   STYLE.CSS: this file controls how things LOOK.
+   Each block says: "find THIS thing, and style it like THAT."
+   A dot like ".hero" means "find anything with class="hero"".
+   ============================================ */
+
+/* Our color palette, saved as variables so we can reuse them.
+   Change a color here and it changes everywhere. */
+:root {
+  --black: #0a0a0a;    /* page background */
+  --white: #f2f0eb;    /* main text, slightly off-white so it's easier on the eyes */
+  --accent: #e63b2e;   /* a gritty red for buttons and highlights */
+  --gray: #8a8a8a;     /* secondary text */
+
+  /* How much room the pinned menu (left) and icons (right) need,
+     so the page content never slides underneath them */
+  --rail-left: 250px;
+  --rail-right: 110px;
+}
+
+/* Makes sizes easier to reason about (padding no longer makes boxes bigger) */
+* {
+  box-sizing: border-box;
+}
+
+/* Clicking a menu link SLIDES to the section instead of jumping */
+html {
+  scroll-behavior: smooth;
+}
+
+/* "body" = the whole page */
+body {
+  margin: 0;
+  background-color: var(--black);
+  color: var(--white);
+  font-family: 'Inter', sans-serif;
+}
+
+a {
+  color: inherit;          /* links use the same color as the text around them */
+  text-decoration: none;   /* no underline */
+}
+
+
+/* ============================================
+   HERO SECTION
+   ============================================ */
+
+.hero {
+  position: relative;      /* lets us layer the grain effect on top (see .hero::after) */
+  min-height: 100vh;       /* 100vh = 100% of the screen height, so it fills the screen */
+  display: flex;           /* flexbox: an easy way to arrange things */
+  flex-direction: column;  /* stack the nav and the content top-to-bottom */
+
+  /* Behind the video: a dark fade over a dark red glow
+     (only seen for a moment while the video and poster load) */
+  background:
+    linear-gradient(to bottom, rgba(10,10,10,0.3), rgba(10,10,10,0.95)),
+    radial-gradient(circle at 70% 30%, #3a1512, var(--black) 70%);
+}
+
+/* ---------- Background video ---------- */
+
+/* A box covering the whole hero that holds the video.
+   overflow: hidden cuts off the parts of the video that spill over the edges */
+.hero-video {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;   /* clicks go through the video, so nobody can pause it by accident */
+}
+
+/* Make the 16:9 video COVER the hero (like background-size: cover does for photos).
+   max() picks whichever is bigger, so the video is always big enough to fill the box
+   whatever shape the screen is. Then we center it.
+   177.78 = 16 ÷ 9 × 100, and 56.25 = 9 ÷ 16 × 100.
+   The POSTER image gets the exact same size, crop and colors, so when the video
+   fades in on top of it, you can't see the switch */
+.hero-video iframe,
+.hero-poster {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 177.78vh);
+  height: max(100%, 56.25vw);
+  transform: translate(-50%, -50%) scale(1.15);   /* scale(1.15) zooms in a bit to crop out YouTube's title bar */
+  border: 0;
+
+  /* Mute the video's colors a little so it matches the gritty, dark look:
+     30% less color, a bit more contrast, a bit darker */
+  filter: grayscale(30%) contrast(1.1) brightness(0.85);
+
+  /* INVISIBLE until it's actually playing, so nobody sees YouTube's play button
+     or loading screen. script.js adds the class "is-playing" when it starts */
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+/* Once script.js says it's playing: fade the video in */
+.hero-video.is-playing iframe {
+  opacity: 1;
+}
+
+/* The poster is always visible (the video covers it once it's playing) */
+.hero-video .hero-poster {
+  opacity: 1;
+  object-fit: cover;   /* like background-size: cover, but for an <img> */
+  /* A subtle neon flicker, so the RECORDING sign looks alive (not frozen) while the video loads */
+  animation: neon-flicker 2.5s infinite;
+}
+
+/* The flicker: the brightness dips for a split second, like a neon sign buzzing.
+   The other filter values match the video's, so only the brightness changes */
+@keyframes neon-flicker {
+  0%, 18%, 22%, 62%, 64%, 100% { filter: grayscale(30%) contrast(1.1) brightness(0.85); }
+  20%                         { filter: grayscale(30%) contrast(1.1) brightness(0.55); }
+  63%                         { filter: grayscale(30%) contrast(1.1) brightness(0.65); }
+}
+
+/* While the video is loading mid-play, dip BOTH the video and the poster to the
+   dark background, so YouTube's spinner never shows (script.js adds "is-buffering") */
+.hero-video.is-buffering iframe,
+.hero-video.is-buffering .hero-poster {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+/* GRADIENTS ON TOP of the video, so it blends into the site.
+   You can stack several gradients, separated by commas. The FIRST one listed sits on top */
+.hero-video::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    /* 1. TOP & BOTTOM: dark at the top (behind the menu), clear in the middle, then fading
+          into the EXACT page color (--black) at the bottom, so there's no hard edge
+          where the video ends and the Music section begins */
+    linear-gradient(to bottom,
+      rgba(10,10,10,0.7) 0%,
+      rgba(10,10,10,0.15) 25%,
+      rgba(10,10,10,0.15) 50%,
+      rgba(10,10,10,0.85) 85%,
+      var(--black) 100%),
+
+    /* 2. LEFT & RIGHT EDGES: darker behind the menu and the social icons so they pop */
+    linear-gradient(to right,
+      rgba(10,10,10,0.8) 0%,
+      rgba(10,10,10,0) 35%,
+      rgba(10,10,10,0) 80%,
+      rgba(10,10,10,0.6) 100%),
+
+    /* 3. RED GLOW: a faint splash of the accent color in the top right,
+          tying the video to the site's colors */
+    radial-gradient(circle at 75% 25%, rgba(230,59,46,0.22), rgba(230,59,46,0) 55%);
+}
+
+/* The film-grain texture for the "gritty" look.
+   ::after adds an invisible extra layer on top of the hero. We fill it with noise. */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;                /* stretch to cover the whole hero */
+  pointer-events: none;    /* clicks pass through it to the buttons */
+  opacity: 0.12;
+  /* mask-image fades the grain out toward the bottom, so it doesn't leave a hard line
+     where the hero ends (black = visible, transparent = hidden) */
+  -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+
+/* ---------- Nav: vertical list on the LEFT ---------- */
+
+/* position: fixed = pinned to the SCREEN instead of the page,
+   so it stays in the same spot while everything else scrolls */
+.nav {
+  position: fixed;
+  left: 2.5rem;
+  top: 50%;
+  transform: translateY(-50%);   /* top: 50% + this = perfectly centered up and down */
+  /* z-index = which layer is on top (a higher number wins).
+     10 keeps the nav, and the phone menu inside it, above everything else on the page */
+  z-index: 10;
+}
+
+.nav-links {
+  display: flex;
+  flex-direction: column;   /* stack the links top to bottom */
+  gap: 0.35rem;
+  list-style: none;         /* removes the bullet points */
+  margin: 0;
+  padding: 0;
+}
+
+.nav-links a {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-family: 'Anton', sans-serif;
+  /* --mag is the "magnify" amount. It's normally 1 (normal size). When your cursor
+     gets close, script.js raises it (up to 1.4), and this size grows with it */
+  font-size: calc(1.9rem * var(--mag, 1));
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  transition: color 0.2s, transform 0.25s, font-size 0.18s ease-out;
+}
+
+/* The small red number before each link (01, 02, ...) */
+.nav-num {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+/* A red line that slides in from the edge of the screen when you hover a link.
+   It starts 0 wide and grows to 1.75rem */
+.nav-links a::before {
+  content: '';
+  position: absolute;
+  left: -2.5rem;
+  top: 50%;
+  width: 0;
+  height: 2px;
+  background-color: var(--accent);
+  transition: width 0.25s;
+}
+
+/* :hover = "when the mouse is over it" */
+.nav-links a:hover {
+  color: var(--accent);
+  transform: translateX(0.5rem);
+}
+
+.nav-links a:hover::before {
+  width: 1.75rem;
+}
+
+/* "YOU ARE HERE": script.js adds the class "is-active" to the link of the section
+   you're scrolled to. It turns red and the red line slides in next to it.
+   As you scroll on, the line slides out here and into the next link */
+.nav-links a.is-active {
+  color: var(--accent);
+}
+
+.nav-links a.is-active::before {
+  width: 1.75rem;
+}
+
+/* Its number turns white, so it stands out from the other red numbers */
+.nav-links a.is-active .nav-num {
+  color: var(--white);
+  transition: color 0.2s;
+}
+
+/* The ☰ menu button. Hidden on big screens; the phone section at the bottom shows it */
+.menu-toggle {
+  display: none;
+}
+
+
+/* ---------- Logo: top-left corner ---------- */
+
+/* Pinned to the screen (like the menu), so the home button is always there */
+.hero-logo {
+  position: fixed;
+  top: 1.5rem;
+  left: 2rem;
+  z-index: 11;   /* above the nav (10) so it stays clickable */
+  margin: 0;
+  line-height: 0;   /* removes the extra space a heading adds under an image */
+}
+
+.hero-logo img {
+  height: 78px;
+  width: auto;   /* auto = keep the logo's real shape (don't squish it) */
+  /* The logo file is BLACK on a see-through background, which is invisible on our black page.
+     invert(1) flips it to white. drop-shadow adds a soft shadow so it stands out from the video */
+  filter: invert(1) drop-shadow(0 4px 16px rgba(0, 0, 0, 0.6));
+  animation: logo-in 1.2s ease-out both;   /* fades in when the page loads (see @keyframes below) */
+  transition: height 0.35s ease;           /* smooth size change when you scroll (below) */
+}
+
+/* Once you scroll down, script.js adds "is-scrolled" to the <body>,
+   and the logo shrinks a little so it doesn't take over the page */
+body.is-scrolled .hero-logo img {
+  height: 58px;
+}
+
+/* The hover grow goes on the LINK, not the image: the image's fade-in animation
+   controls its transform, so a hover transform on the image itself would be ignored */
+.hero-logo a {
+  display: inline-block;
+  transition: transform 0.2s;
+}
+
+.hero-logo a:hover {
+  transform: scale(1.06);
+}
+
+
+/* ---------- Right side: social icons ---------- */
+
+.hero-socials {
+  position: fixed;   /* pinned to the screen, like the menu */
+  right: 2.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;   /* icons grow evenly in both directions from their center */
+  gap: 18px;   /* 34px icon + 18px gap = 52px per icon, the same spacing as the menu links */
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hero-socials a {
+  display: block;
+  opacity: 0.75;
+  transition: opacity 0.2s;
+}
+
+.hero-socials a:hover {
+  opacity: 1;
+}
+
+/* Same --mag trick as the menu: icons are 34px (to match the menu's size),
+   and grow up to 1.45× near the cursor */
+.hero-socials img {
+  display: block;
+  width: calc(34px * var(--mag, 1));
+  height: calc(34px * var(--mag, 1));
+  transition: width 0.18s ease-out, height 0.18s ease-out;
+}
+
+
+/* ---------- Bottom bar: now playing + sound control ---------- */
+
+.hero-bottom {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;   /* "auto" pushes the bar all the way down to the bottom of the hero */
+  /* A grid with 3 columns: [empty space] [now playing] [empty space].
+     "1fr auto 1fr" = the middle is only as wide as its text, and the two sides
+     split the rest EQUALLY, so the middle lands exactly in the center of the screen */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 2rem;
+  padding: 0 2.5rem 2.25rem;
+}
+
+/* The little red "live" dot that pulses */
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  animation: pulse 1.6s ease-in-out infinite;   /* "infinite" = repeat forever */
+}
+
+/* ---------- Sound control: just the bars ---------- */
+
+.sound-toggle {
+  grid-column: 3;       /* sit in the RIGHT column... */
+  justify-self: end;    /* ...pushed all the way to the right edge */
+  position: relative;   /* so the hover label can sit right above it */
+  display: grid;
+  place-items: center;
+  width: 48px;          /* a comfortable size to click or tap */
+  height: 48px;
+  padding: 0;
+  background: none;     /* no pill, no border: just the bars */
+  border: none;
+  cursor: pointer;
+}
+
+/* No blue outline when you CLICK it, but keyboard users still get a red outline
+   (:focus-visible only shows when someone tabs to the button with the keyboard) */
+.sound-toggle:focus {
+  outline: none;
+}
+.sound-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Three little bars, like a music equalizer */
+.sound-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 24px;
+}
+
+/* MUTED: the bars stand still and dim, in a short-tall-medium shape
+   so they still look like a sound icon */
+.sound-bars span {
+  width: 4px;
+  height: 8px;
+  background-color: var(--white);
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+.sound-bars span:nth-child(2) { height: 19px; }
+.sound-bars span:nth-child(3) { height: 13px; }
+
+.sound-toggle:hover .sound-bars span {
+  opacity: 1;
+}
+
+/* SOUND ON: the bars turn red and bounce.
+   [aria-pressed="true"] means "only when that attribute is true" (script.js sets it) */
+.sound-toggle[aria-pressed="true"] .sound-bars span {
+  opacity: 1;
+  background-color: var(--accent);
+  animation: eq 0.9s ease-in-out infinite;
+}
+
+/* Start each bar at a different time so they don't bounce together */
+.sound-toggle[aria-pressed="true"] .sound-bars span:nth-child(2) { animation-delay: 0.2s; }
+.sound-toggle[aria-pressed="true"] .sound-bars span:nth-child(3) { animation-delay: 0.4s; }
+
+/* The small "Sound Off / Sound On" label: hidden until you hover (or tab to) the button */
+.sound-text {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  margin-bottom: 0.25rem;
+  white-space: nowrap;   /* keep it on one line */
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--white);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+}
+
+.sound-toggle:hover .sound-text,
+.sound-toggle:focus-visible .sound-text {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+
+/* ---------- Animations ----------
+   @keyframes describes an animation step by step: "from" (start) to "to" (end),
+   or with percentages. Elements use it with "animation: NAME ..." */
+
+/* The logo fades in and grows slightly */
+@keyframes logo-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Menu links and icons slide in from the side */
+@keyframes slide-in-left {
+  from { opacity: 0; transform: translateX(-1rem); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(1rem); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* The live dot fades in and out */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.25; }
+}
+
+/* The equalizer bars grow and shrink */
+@keyframes eq {
+  0%, 100% { height: 5px; }
+  50%      { height: 24px; }
+}
+
+/* Each menu link and icon starts a little later than the one before it: a "stagger" */
+.nav-links li,
+.hero-socials li {
+  animation: slide-in-left 0.6s ease-out both;
+}
+.hero-socials li { animation-name: slide-in-right; }
+
+.nav-links li:nth-child(1), .hero-socials li:nth-child(1) { animation-delay: 0.4s; }
+.nav-links li:nth-child(2), .hero-socials li:nth-child(2) { animation-delay: 0.5s; }
+.nav-links li:nth-child(3), .hero-socials li:nth-child(3) { animation-delay: 0.6s; }
+.nav-links li:nth-child(4), .hero-socials li:nth-child(4) { animation-delay: 0.7s; }
+.hero-socials li:nth-child(5) { animation-delay: 0.8s; }
+.hero-socials li:nth-child(6) { animation-delay: 0.9s; }
+
+/* Some people turn on "reduce motion" in their phone or computer settings.
+   Respect that: switch the animations off for them */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* ---------- Buttons ---------- */
+
+/* .btn = what ALL buttons share */
+.btn {
+  display: inline-block;
+  padding: 1rem 2rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  border: 2px solid var(--accent);
+  transition: background-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+.btn:hover {
+  transform: translateY(-2px);   /* lifts up a little when hovered */
+}
+
+/* The solid red button */
+.btn-primary {
+  background-color: var(--accent);
+  color: var(--white);
+}
+
+.btn-primary:hover {
+  background-color: transparent;
+}
+
+/* The see-through button with a border */
+.btn-outline {
+  border-color: var(--white);
+}
+
+.btn-outline:hover {
+  background-color: var(--white);
+  color: var(--black);
+}
+
+
+/* ============================================
+   SECTIONS: shared styles for every section
+   below the hero (Music, About, Shows, Contact)
+   ============================================ */
+
+.section {
+  max-width: 1200px;   /* stops the content stretching too wide on big screens */
+  margin: 0 auto;      /* "auto" on the left and right centers the box */
+  padding: 7rem 2rem;
+}
+
+.section-header {
+  display: flex;
+  align-items: baseline;   /* lines up the bottoms of the number and the title */
+  gap: 1rem;
+  margin-bottom: 3.5rem;
+  border-bottom: 1px solid #2a2a2a;   /* a thin line under the heading */
+  padding-bottom: 1rem;
+}
+
+.section-number {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.25rem;
+  color: var(--accent);
+}
+
+.section-title {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(3rem, 8vw, 6rem);
+  text-transform: uppercase;
+  line-height: 1;
+  margin: 0;
+  position: relative;
+  isolation: isolate;   /* keeps the echoes behind THIS title, not behind the whole page */
+}
+
+/* THE ECHO: two outlined copies of the title that rise up behind it
+   when you scroll to the section. attr(data-text) reads the word from the HTML */
+.section-title::before,
+.section-title::after {
+  content: attr(data-text);
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  color: var(--black);   /* filled with the page color, so each copy hides the one behind it */
+  -webkit-text-stroke: 1.5px var(--accent);
+  clip-path: inset(-10% -5% 58% -5%);   /* only keep the TOP of each copy, so it never shows through the title */
+  opacity: 0;
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.6s;
+}
+
+.section-title::after { z-index: -2; }
+
+.section-title.is-seen::before { transform: translateY(-0.3em);  opacity: 0.75; }
+.section-title.is-seen::after  { transform: translateY(-0.58em); opacity: 0.35; }
+
+/* SCROLL REVEAL: script.js hides blocks below the screen, then plays this as they arrive.
+   It uses "translate" (not "transform") so it never fights the hover effects */
+.reveal-wait { opacity: 0; }
+.reveal-in   { animation: reveal 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+
+@keyframes reveal {
+  from { opacity: 0; translate: 0 3rem; }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+/* Smaller headings inside a section ("Latest Video", "More Music") */
+.subhead {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  color: var(--gray);
+  margin: 0 0 1.5rem;
+}
+
+
+/* ============================================
+   MUSIC SECTION
+   ============================================ */
+
+/* ---------- Feature: photo + "Press Play" + Apple Music player ---------- */
+
+/* Two columns: the photo gets a little less room (0.85) than the info (1.15).
+   minmax(0, ...) stops wide things (like the Spotify player) from stretching a column */
+.music-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 4rem;
+  align-items: center;
+  margin-bottom: 6rem;
+}
+
+/* The wrapper holds the photo AND the red frame behind it */
+.music-photo-wrap {
+  position: relative;
+}
+
+/* The red offset frame: shifted down and to the right, behind the photo */
+.music-photo-wrap::before {
+  content: '';
+  position: absolute;
+  inset: 1.25rem -1.25rem -1.25rem 1.25rem;   /* top, right, bottom, left */
+  border: 2px solid var(--accent);
+}
+
+.music-photo {
+  position: relative;   /* sits ON TOP of the frame */
+  display: block;
+  width: 100%;
+  aspect-ratio: 535 / 640;   /* the photo's real shape */
+  object-fit: cover;
+  filter: contrast(1.05) saturate(0.9);   /* a touch grittier */
+}
+
+/* The "Streaming now" tag in the photo's corner: a see-through dark pill */
+.music-tag {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background-color: rgba(10, 10, 10, 0.65);
+  backdrop-filter: blur(6px);
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+}
+
+.music-kicker {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+}
+
+.music-headline {
+  margin: 0.5rem 0 1rem;
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(3.5rem, 7vw, 6.5rem);
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.music-copy {
+  margin: 0 0 2rem;
+  max-width: 46ch;   /* "ch" = character widths: keeps the line from getting too long */
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #c9c6c0;
+}
+
+/* "Now playing: ..." above the Apple Music player */
+.music-now {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--gray);
+}
+
+.music-now-title {
+  color: var(--white);
+}
+
+/* The Apple Music player */
+.apple-player {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: #141414;   /* shows for a moment while it loads */
+}
+
+
+/* ---------- Listen everywhere: platform tiles ---------- */
+
+/* 4 equal tiles in a row (2 per row on smaller screens, see the bottom of this file) */
+.listen-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+.listen-tile {
+  position: relative;
+  overflow: hidden;   /* keeps the red bar (below) inside the tile */
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.75rem 1.5rem;
+  background-color: #0f0f0f;
+  border: 1px solid #2a2a2a;
+  transition: border-color 0.25s, background-color 0.25s, transform 0.25s;
+}
+
+.listen-tile img {
+  width: 30px;
+  height: 30px;
+}
+
+.listen-name {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.6rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.listen-go {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--gray);
+  transition: color 0.25s, transform 0.25s;
+}
+
+/* A red bar along the bottom of the tile: 0 wide, grows to full width on hover */
+.listen-tile::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 3px;
+  background-color: var(--accent);
+  transition: width 0.3s ease;
+}
+
+/* HOVER: the tile lifts, its border turns red, the red bar sweeps across,
+   and "Listen ↗" turns red and nudges right */
+.listen-tile:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  background-color: #141414;
+}
+
+.listen-tile:hover::after {
+  width: 100%;
+}
+
+.listen-tile:hover .listen-go {
+  color: var(--accent);
+  transform: translateX(4px);
+}
+
+
+/* ---------- Releases: the 3D carousel ---------- */
+
+.releases {
+  --cover: clamp(170px, 25vw, 300px);   /* cover size. Everything else is based on it */
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-bottom: 6rem;
+  padding-bottom: 1rem;
+  text-align: center;
+}
+
+.releases .subhead { text-align: left; }
+
+/* The front cover, blurred into a colored glow. The mask fades its edges out */
+.release-glow {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-position: center;
+  background-size: cover;
+  filter: blur(50px) saturate(1.5);
+  opacity: 0.65;
+  -webkit-mask-image: radial-gradient(closest-side, black, transparent);
+  mask-image: radial-gradient(closest-side, black, transparent);
+}
+
+/* The giant outlined title running behind the covers */
+.release-ticker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(2.75rem + var(--cover) * 0.42);   /* lines up with the top edge of the covers */
+  z-index: -1;
+  transform: translateY(-50%);
+}
+
+.release-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 40s linear infinite;   /* the same endless-strip trick as the Shop banner */
+}
+
+.release-ticker-track span {
+  padding-right: 0.35em;
+  font-family: 'Anton', sans-serif;
+  font-size: calc(var(--cover) * 0.72);
+  line-height: 1.1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(242, 240, 235, 0.45);
+}
+
+/* perspective = how strong the 3D effect is (smaller = more dramatic) */
+.release-stage {
+  position: relative;
+  margin-top: calc(var(--cover) * 0.4);   /* room for the giant title to peek out above */
+  height: calc(var(--cover) * 1.2);
+  perspective: 1100px;
+  touch-action: pan-y;   /* sideways swipes turn the carousel, up/down still scrolls the page */
+}
+
+/* Every cover sits in the center, then script.js moves it with three numbers:
+   --x (how far sideways), --turn (how much it's angled), --back (how far away) */
+.release-card {
+  position: absolute;
+  left: calc(50% - var(--cover) / 2);
+  top: calc(var(--cover) * 0.08);
+  width: var(--cover);
+  height: var(--cover);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translateX(var(--x, 0%)) translateZ(var(--back, 0px)) rotateY(var(--turn, 0deg));
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s;
+}
+
+.release-card:focus { outline: none; }
+.release-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+.release-card img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.5);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+  transition: filter 0.4s;
+}
+
+.release-card:hover img      { filter: brightness(0.8); }
+.release-card.is-front img   { filter: none; }
+
+/* The names live in the caption under the carousel (screen readers still get them here) */
+.release-name,
+.release-year {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* THE VINYL: a record drawn with gradients, hiding behind the cover.
+   Red label in the middle, thin grooves, and a shine */
+.release-card::before {
+  content: '';
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--black) 0 3%, var(--accent) 3.5% 17%, transparent 17.5%),
+    conic-gradient(from 20deg, transparent 0 8%, rgba(255,255,255,0.16) 13%, transparent 18% 58%, rgba(255,255,255,0.16) 63%, transparent 68%),
+    repeating-radial-gradient(circle, #111 0 2px, #1d1d1d 3px 4px);
+  opacity: 0;
+  transition: translate 0.7s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s;
+}
+
+/* The front cover's record slides out and spins */
+.release-card.is-front::before {
+  opacity: 1;
+  translate: 42% 0;
+  animation: vinyl-spin 5s linear infinite;
+}
+
+@keyframes vinyl-spin { to { rotate: 360deg; } }
+
+/* Arrows + the front cover's name */
+.release-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+  margin: 1.25rem 0;
+}
+
+.release-caption { width: min(24rem, 60%); }
+
+.release-caption-title {
+  margin: 0;
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(1.4rem, 3vw, 2.1rem);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.release-caption-meta {
+  margin: 0.35rem 0 0;
+  color: #c9c6c0;
+  font-size: 0.85rem;
+}
+
+.release-arrow {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(242, 240, 235, 0.35);
+  border-radius: 50%;
+  background-color: rgba(10, 10, 10, 0.5);
+  color: var(--white);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.release-arrow:hover {
+  border-color: var(--accent);
+  background-color: var(--accent);
+}
+
+.release-play {
+  color: var(--white);
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+}
+
+/* A smaller, outlined version of .btn (used by the Tickets buttons in Shows) */
+.btn-small {
+  padding: 0.7rem 1.2rem;
+  font-size: 0.75rem;
+  border-color: #3a3a3a;
+}
+
+.btn-small:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+
+/* ============================================
+   VIDEO SECTION
+   ============================================ */
+
+/* ---------- The stage (the big featured video) ---------- */
+
+/* A 16:9 box (the shape of a YouTube video) with a red stripe on top */
+.video-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background-color: #0f0f0f;
+  border-top: 3px solid var(--accent);
+  overflow: hidden;
+}
+
+/* The real YouTube player, once someone clicks play, fills the stage */
+.video-stage iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* The cover is one big button filling the stage */
+.video-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--white);
+  text-align: left;
+  cursor: pointer;
+}
+
+.video-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(30%) contrast(1.1) brightness(0.75);   /* matches the hero video's look */
+  transition: transform 0.6s ease, filter 0.4s;
+}
+
+/* A dark fade from the bottom (so the title is readable) */
+.video-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(10,10,10,0.9) 0%, rgba(10,10,10,0.1) 55%);
+  pointer-events: none;
+}
+
+/* HOVER: the image slowly zooms in and brightens */
+.video-cover:hover .video-cover-img {
+  transform: scale(1.04);
+  filter: grayscale(0%) contrast(1.1) brightness(0.9);
+}
+
+/* The red play button, centered */
+.video-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  transform: translate(-50%, -50%);
+  transition: transform 0.25s;
+}
+
+.video-play svg {
+  width: 38px;
+  height: 38px;
+  margin-left: 5px;   /* a triangle looks off-center unless you nudge it right */
+  fill: var(--white);
+}
+
+/* A red ring that keeps pulsing outward from the play button */
+.video-play::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  animation: play-ring 1.8s ease-out infinite;
+}
+
+@keyframes play-ring {
+  from { transform: scale(1);   opacity: 0.9; }
+  to   { transform: scale(1.7); opacity: 0; }
+}
+
+.video-cover:hover .video-play {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+/* The title in the bottom-left corner */
+.video-cover-text {
+  position: absolute;
+  left: 2rem;
+  bottom: 1.75rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.video-cover-kicker {
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+}
+
+.video-cover-title {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.video-cover-meta {
+  color: #c9c6c0;
+  font-size: 0.9rem;
+}
+
+/* No blue outline on click, but a red one for keyboard users */
+.video-cover:focus,
+.video-card:focus {
+  outline: none;
+}
+.video-cover:focus-visible,
+.video-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+
+/* ---------- More videos (the grid) ---------- */
+
+.video-more-block {
+  margin-top: 4.5rem;
+}
+
+/* "More videos" on the left, "All videos on YouTube" on the right */
+.video-more-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.video-channel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  border-bottom: 1px solid var(--accent);
+  padding-bottom: 2px;
+  transition: color 0.2s;
+}
+
+.video-channel:hover {
+  color: var(--accent);
+}
+
+/* 3 videos per row (2 on smaller screens, see the bottom of this file) */
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem 1.5rem;
+}
+
+/* Each card is a button: reset the browser's button look */
+.video-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--white);
+  font-family: 'Inter', sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The thumbnail: a 16:9 box. YouTube's thumbnail has black bars top and bottom,
+   object-fit: cover crops them off */
+.video-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  margin-bottom: 0.65rem;
+  border: 1px solid #2a2a2a;
+  transition: border-color 0.25s;
+}
+
+.video-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(40%) brightness(0.8);
+  transition: transform 0.4s, filter 0.3s;
+}
+
+/* A small red play button that fades in on the thumbnail when you hover */
+.video-thumb::after {
+  content: '▶';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding-left: 3px;
+  border-radius: 50%;
+  background-color: var(--accent);
+  font-size: 1rem;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.8);
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.video-card:hover .video-thumb img {
+  transform: scale(1.06);
+  filter: grayscale(0%) brightness(1);
+}
+
+.video-card:hover .video-thumb {
+  border-color: var(--accent);
+}
+
+.video-card:hover .video-thumb::after {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.video-card-title {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.35rem;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.video-card-meta {
+  color: var(--gray);
+  font-size: 0.85rem;
+}
+
+/* The card whose video is on the stage right now (script.js adds "is-playing") */
+.video-card.is-playing .video-thumb {
+  border-color: var(--accent);
+}
+
+.video-card.is-playing .video-thumb img {
+  filter: none;
+}
+
+.video-card.is-playing .video-card-meta::before {
+  content: '● Now playing · ';
+  color: var(--accent);
+}
+
+
+/* ============================================
+   SHOWS SECTION
+   ============================================ */
+
+/* Anything with the "hidden" attribute stays hidden, even if a class gives it a display */
+[hidden] {
+  display: none !important;
+}
+
+/* "Upcoming dates" on the left, the count on the right */
+.shows-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.shows-count {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  color: var(--accent);
+}
+
+.shows-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;   /* space between the tickets (more than the two notches stick out) */
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+
+/* ---------- One show = one ticket ---------- */
+
+/* --stub = how wide the date stub on the left is. The notches use it too */
+.show {
+  --stub: 120px;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--stub) 1fr auto;   /* [date stub] [city + venue] [tickets] */
+  align-items: center;
+  background-color: #0f0f0f;
+  border: 1px solid #2a2a2a;
+  transition: border-color 0.25s, transform 0.25s;
+}
+
+/* THE NOTCHES: two circles, the same color as the page, sitting on the top and bottom
+   edges right where the stub tears off. They look like bites cut out of the ticket */
+.show::before,
+.show::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--stub) - 11px);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: var(--black);
+  border: 1px solid transparent;
+  transform: rotate(-45deg);
+  transition: border-color 0.25s;
+}
+
+/* Only the half of each circle that's INSIDE the ticket gets an outline,
+   so it looks like a bite taken out of the edge.
+   (A circle's border has 4 quarter-arcs: top, right, bottom, left. Coloring two
+   of them and turning the circle 45° gives exactly one half) */
+.show::before {
+  top: -12px;
+  border-bottom-color: #2a2a2a;   /* top notch: outline its LOWER half */
+  border-left-color: #2a2a2a;
+}
+
+.show::after {
+  bottom: -12px;
+  border-top-color: #2a2a2a;      /* bottom notch: outline its UPPER half */
+  border-right-color: #2a2a2a;
+}
+
+/* THE DATE STUB, with a dashed "tear here" line on its right edge.
+   script.js fills it with the month, day and weekday from datetime="..." */
+.show-date {
+  align-self: stretch;   /* full height of the ticket */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 1.5rem 0.5rem;
+  border-right: 2px dashed #2a2a2a;
+  transition: background-color 0.25s, color 0.25s;
+}
+
+.show-month,
+.show-weekday {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+}
+
+.show-month {
+  color: var(--accent);
+}
+
+.show-weekday {
+  color: var(--gray);
+}
+
+.show-day {
+  font-family: 'Anton', sans-serif;
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.show-info {
+  padding: 1.5rem 2rem;
+}
+
+.show-city {
+  margin: 0 0 0.3rem;
+  font-family: 'Anton', sans-serif;
+  font-size: 2rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.show-venue {
+  margin: 0;
+  color: var(--gray);
+}
+
+/* The Tickets button: solid red */
+.show-tickets {
+  margin-right: 1.75rem;
+  padding: 0.85rem 1.4rem;
+  background-color: var(--accent);
+  border: 2px solid var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.show-tickets:hover {
+  background-color: transparent;
+  color: var(--accent);
+}
+
+/* HOVER: the ticket nudges right, its edges and notches turn red,
+   and the date stub flashes red with black text */
+.show:hover {
+  transform: translateX(6px);
+  border-color: var(--accent);
+}
+
+.show:hover::before {
+  border-bottom-color: var(--accent);
+  border-left-color: var(--accent);
+}
+
+.show:hover::after {
+  border-top-color: var(--accent);
+  border-right-color: var(--accent);
+}
+
+.show:hover .show-date {
+  background-color: var(--accent);
+  color: var(--black);
+}
+
+.show:hover .show-month,
+.show:hover .show-weekday {
+  color: var(--black);
+}
+
+/* SOLD OUT: faded, city crossed out, and a tilted stamp instead of a button */
+.is-soldout .show-date,
+.is-soldout .show-info {
+  opacity: 0.45;
+}
+
+.is-soldout .show-city {
+  text-decoration: line-through;
+  text-decoration-color: var(--accent);
+}
+
+.show-soldout {
+  margin-right: 1.75rem;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  transform: rotate(-4deg);   /* tilted, like a rubber stamp */
+}
+
+/* Sold-out tickets don't flash red on hover */
+.show.is-soldout:hover .show-date {
+  background-color: transparent;
+  color: inherit;
+}
+
+.show.is-soldout:hover .show-month { color: var(--accent); }
+.show.is-soldout:hover .show-weekday { color: var(--gray); }
+
+
+/* ---------- The "Book him" line ---------- */
+
+.shows-note {
+  margin: 2.5rem 0 0;
+  color: var(--gray);
+}
+
+.shows-note a {
+  color: var(--white);
+  font-weight: 600;
+  border-bottom: 2px solid var(--accent);   /* a thick red underline */
+}
+
+.shows-note a:hover {
+  color: var(--accent);
+}
+
+
+/* ---------- No shows yet ---------- */
+
+.shows-empty {
+  position: relative;
+  padding: 4rem 3rem;
+  border: 1px dashed #3a3a3a;
+  text-align: center;
+}
+
+/* Big OUTLINED letters: transparent inside, with just a red outline */
+/* THE HORIZON: a red glow that rises along the bottom edge, like stage lights
+   coming up behind a crowd. It starts sunk and lifts when you scroll to it */
+.shows-empty {
+  overflow: hidden;
+  isolation: isolate;
+  padding-bottom: 11rem;
+  border: 0;
+  background-color: #060606;
+}
+
+.shows-empty::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: -1;
+  width: 120%;
+  height: 20rem;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ff4a3a, var(--accent) 45%, rgba(230,59,46,0.25) 72%, transparent);
+  filter: blur(14px);
+  transform: translate(-50%, 100%);
+  transition: transform 1.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.shows-empty.is-seen::before { transform: translate(-50%, 62%); }
+
+.shows-empty-title {
+  margin: 0 0 1.5rem;
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(3rem, 8vw, 6rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--accent);   /* the outline */
+}
+
+.shows-empty-text {
+  margin: 0 auto 2rem;
+  max-width: 40ch;
+  font-size: 1.1rem;
+  color: #c9c6c0;
+}
+
+.shows-empty-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+
+/* ============================================
+   SHOP SECTION ("Drop 001: coming soon")
+   ============================================ */
+
+/* ---------- The scrolling banner ---------- */
+
+.drop-marquee {
+  overflow: hidden;   /* hide the text that's off the edges */
+  margin-bottom: 4rem;
+  padding: 0.85rem 0;
+  background-color: var(--accent);
+  color: var(--black);
+  transform: rotate(-1.5deg);   /* a slight tilt, like tape stuck on a wall */
+}
+
+/* The track holds 2 identical halves side by side.
+   max-content = as wide as all the text (wider than the screen) */
+.drop-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 22s linear infinite;
+}
+
+.drop-marquee-half {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding-right: 1.25rem;
+  font-family: 'Anton', sans-serif;
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.drop-dot {
+  font-size: 0.7rem;
+}
+
+/* Slide left by exactly half (= one copy of the text), then jump back to the start.
+   Because both halves are identical, the jump is invisible: an endless strip */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+
+/* ---------- Layout: the text on the left, the previews on the right ---------- */
+
+.drop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 3.5rem;
+  align-items: center;
+}
+
+.drop-kicker {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+}
+
+.drop-title {
+  margin: 0.75rem 0 1.25rem;
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(3.75rem, 8vw, 7rem);
+  line-height: 0.88;
+  text-transform: uppercase;
+}
+
+.drop-text {
+  margin: 0 0 2rem;
+  max-width: 40ch;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #c9c6c0;
+}
+
+.drop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+
+/* ---------- The concept previews ---------- */
+
+.drop-items {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+/* Each preview is a red card with a garment on it */
+.drop-item {
+  margin: 0;
+  padding: 1.75rem 1.25rem 1.25rem;
+  background: radial-gradient(circle at 50% 35%, #f0503f, var(--accent) 70%);
+  transform: rotate(-2deg);   /* slightly tilted */
+  transition: transform 0.35s ease, box-shadow 0.35s;
+}
+
+/* The second card tilts the other way and sits a little lower */
+.drop-item:nth-child(2) {
+  transform: rotate(2deg) translateY(1.5rem);
+}
+
+/* HOVER: the card straightens up, grows a little, and casts a shadow */
+.drop-item:hover,
+.drop-item:nth-child(2):hover {
+  transform: rotate(0) scale(1.03);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+}
+
+/* The garment drawing, with the logo placed on top of it */
+.garment {
+  position: relative;
+  width: 82%;
+  margin: 0 auto 1.25rem;
+}
+
+.garment svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.35));
+}
+
+/* The fabric: near-black with a slightly lighter outline */
+.garment-body {
+  fill: #121212;
+  stroke: #2a2a2a;
+  stroke-width: 1.5;
+}
+
+/* Inside of the hood: a touch darker */
+.garment-hood {
+  fill: #0a0a0a;
+  stroke: #2a2a2a;
+  stroke-width: 1.5;
+}
+
+/* Seams, collar, pocket, drawstrings: thin lines */
+.garment-line {
+  fill: none;
+  stroke: #333;
+  stroke-width: 1.5;
+}
+
+/* Win's logo on the chest (white, like everywhere else on the site) */
+.garment-logo {
+  position: absolute;
+  left: 50%;
+  width: 24%;
+  height: auto;
+  transform: translateX(-50%);
+  filter: invert(1);
+}
+
+.garment-tee .garment-logo    { top: 24%; }
+.garment-hoodie .garment-logo { top: 33%; }
+
+/* The name, with "Concept preview" stacked underneath */
+.drop-item figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  color: var(--black);
+}
+
+.drop-item-name {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.3rem;
+  text-transform: uppercase;
+}
+
+.drop-item-tag {
+  font-size: 0.6rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  opacity: 0.75;
+}
+
+
+/* ============================================
+   SUBSCRIBE POP-UP
+   ============================================ */
+
+/* The pop-up box itself */
+.subscribe-popup {
+  width: min(880px, calc(100vw - 2rem));   /* 880px wide, but never wider than the screen */
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  overflow: hidden;
+  background-color: #0f0f0f;
+  color: var(--white);
+  border: 1px solid #2a2a2a;
+}
+
+/* Two columns, but ONLY while it's open.
+   (Giving a closed <dialog> a display would make it show up on the page) */
+.subscribe-popup[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+}
+
+/* ::backdrop = the area BEHIND the pop-up. Darken and blur the page */
+.subscribe-popup::backdrop {
+  background-color: rgba(10, 10, 10, 0.8);
+  backdrop-filter: blur(8px);
+}
+
+/* When it opens: slide up and fade in (the box), fade in (the backdrop) */
+.subscribe-popup[open] {
+  animation: popup-in 0.4s ease-out;
+}
+.subscribe-popup[open]::backdrop {
+  animation: backdrop-in 0.4s ease-out;
+}
+
+@keyframes popup-in {
+  from { opacity: 0; transform: translateY(1.5rem) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+
+/* ---------- Left: the photo ---------- */
+
+.popup-photo {
+  position: relative;
+  min-height: 100%;
+}
+
+.popup-photo-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;   /* keep his face in frame */
+  filter: contrast(1.05) saturate(0.85);
+}
+
+/* A red-to-black fade over the photo, so it blends into the dark form side */
+.popup-photo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(to right, rgba(15,15,15,0) 55%, #0f0f0f 100%),
+    linear-gradient(to top, rgba(230,59,46,0.45), rgba(230,59,46,0) 55%);
+}
+
+/* Film grain on the photo (the same noise trick as the hero) */
+.popup-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.15;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Win's logo in the bottom-left corner of the photo */
+.popup-logo {
+  position: absolute;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 2;
+  height: 56px;
+  width: auto;
+  filter: invert(1) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.6));
+}
+
+
+/* ---------- Right: the pitch and the form ---------- */
+
+.popup-body {
+  padding: 3.25rem 2.75rem 2.5rem;
+}
+
+.popup-kicker {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+}
+
+.popup-title {
+  margin: 0.6rem 0 1.5rem;
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(3rem, 6vw, 4.75rem);
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+/* The perks list, each with a small red bar instead of a bullet */
+.popup-perks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+  color: #c9c6c0;
+}
+
+.popup-perks li {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.popup-perks li::before {
+  content: '';
+  flex-shrink: 0;   /* don't let it get squished */
+  width: 14px;
+  height: 2px;
+  background-color: var(--accent);
+}
+
+/* The ✕ in the top-right corner */
+.popup-close {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: none;
+  border: none;
+  color: var(--gray);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: color 0.2s, transform 0.2s;
+}
+
+.popup-close:hover {
+  color: var(--white);
+  transform: rotate(90deg);   /* spins a quarter turn when hovered */
+}
+
+/* The email box and the button side by side */
+.subscribe-form {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+}
+
+/* The email box: no box at all, just a line underneath (fits the gritty style) */
+.subscribe-form input {
+  flex: 1;   /* take up all the space the button doesn't */
+  min-width: 0;
+  padding: 1rem 0;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid #3a3a3a;
+  color: var(--white);
+  font-family: 'Inter', sans-serif;
+  font-size: 1.1rem;
+  transition: border-color 0.2s;
+}
+
+.subscribe-form input::placeholder {
+  color: var(--gray);
+}
+
+/* :focus = when you click into the box to type. The line turns red */
+.subscribe-form input:focus {
+  outline: none;
+  border-bottom-color: var(--accent);
+}
+
+.subscribe-form .btn {
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+}
+
+.subscribe-note {
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  color: var(--gray);
+}
+
+/* script.js adds these classes to show success (white) or a problem (red) */
+.subscribe-note.is-success { color: var(--white); }
+.subscribe-note.is-error   { color: var(--accent); }
+
+/* Hides something on screen but keeps it for screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+
+/* ============================================
+   FOOTER
+   ============================================ */
+
+.footer {
+  position: relative;
+  overflow: hidden;   /* cuts off the bottom of the giant "WIN" */
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-top: 3.5rem;
+  padding-bottom: 0;
+  border-top: 1px solid #2a2a2a;
+  color: var(--gray);
+}
+
+.footer p {
+  margin: 0;
+}
+
+
+/* ---------- 1. The columns ---------- */
+
+/* Two columns on bigger screens: Booking and Label (Follow is hidden, see below) */
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2.5rem;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid #2a2a2a;
+}
+
+/* Follow is hidden on bigger screens: the pinned side icons already cover it.
+   The phone section at the bottom of this file shows it again */
+.footer-follow {
+  display: none;
+}
+
+.footer-heading {
+  margin-bottom: 1rem !important;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+}
+
+.footer-email {
+  color: var(--white);
+  font-size: 1.15rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--accent);
+  padding-bottom: 2px;
+  transition: color 0.2s;
+}
+
+.footer-email:hover {
+  color: var(--accent);
+}
+
+.footer-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footer-socials a {
+  display: block;
+  opacity: 0.7;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.footer-socials a:hover {
+  opacity: 1;
+  transform: translateY(-3px);
+}
+
+.footer-socials img {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.footer-label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 600;
+  color: var(--white);
+}
+
+/* An off-white rounded square behind the label logo.
+   We can't invert this one: that would turn the orange into blue */
+.label-badge {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 4px;
+  border-radius: 10px;
+  background-color: var(--white);
+}
+
+.label-badge img {
+  width: 100%;
+  height: auto;
+}
+
+
+/* ---------- 2. The bottom bar ---------- */
+
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.75rem 0;
+  font-size: 0.85rem;
+}
+
+.footer-logo {
+  height: 36px;
+  width: auto;
+  filter: invert(1);   /* same trick as the main logo */
+}
+
+.footer-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: color 0.2s;
+}
+
+.footer-top-arrow {
+  display: inline-block;
+  transition: transform 0.25s;
+}
+
+/* HOVER: turns red and the arrow hops up */
+.footer-top:hover {
+  color: var(--accent);
+}
+
+.footer-top:hover .footer-top-arrow {
+  transform: translateY(-4px);
+}
+
+
+/* ---------- 3. The giant "WIN" ---------- */
+
+.footer-wordmark {
+  margin: 0 0 -0.32em !important;   /* pulls it down so the bottom gets cut off */
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(9rem, 30vw, 24rem);
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 2px #222;   /* just a faint outline */
+  user-select: none;               /* can't be highlighted by accident */
+  pointer-events: none;
+}
+
+
+/* ============================================
+   ROOM FOR THE PINNED MENU & ICONS
+   The sections are centered boxes up to 1200px wide. On big screens there's already
+   plenty of space at the sides. On smaller ones, extra padding pushes the content
+   in so it never sits under the menu (left) or the icons (right).
+   The math: "how much room the rail needs" minus "how much empty space is already
+   at the side of the screen" (never less than the normal 2rem)
+   ============================================ */
+.section,
+.footer {
+  padding-left: max(2rem, calc(var(--rail-left) - max(0px, (100vw - 1200px) / 2)));
+  padding-right: max(2rem, calc(var(--rail-right) - max(0px, (100vw - 1200px) / 2)));
+}
+
+
+/* ============================================
+   TABLETS & SMALL LAPTOPS: 800px wide or less
+   ============================================ */
+@media (max-width: 800px) {
+  /* Music: stack the photo ABOVE the info */
+  .music-feature {
+    grid-template-columns: 1fr;
+    gap: 3.5rem;
+  }
+
+  .music-photo-wrap {
+    max-width: 460px;
+    margin-right: 1.25rem;   /* leave room so the red frame doesn't poke off the screen */
+  }
+
+  /* Platform tiles: 2 per row */
+  .listen-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Videos: 2 per row */
+  .video-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Shop: stack the text above the previews */
+  .drop {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+}
+
+
+/* ============================================
+   PHONES: everything inside here ONLY applies
+   when the screen is 600px wide or less
+   ============================================ */
+@media (max-width: 600px) {
+  /* ---------- MOBILE MENU ---------- */
+
+  /* Show the ☰ button: a 44×44 box (a comfortable size for a thumb) */
+  .menu-toggle {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;   /* space between the two lines */
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: none;   /* remove the browser's default button look */
+    border: none;
+    cursor: pointer;
+    position: relative;
+    z-index: 2;   /* stay ON TOP of the open menu so it can be tapped to close */
+  }
+
+  /* A see-through dark circle behind the ☰, so it's visible over any part of the page */
+  .menu-toggle {
+    border-radius: 50%;
+    background-color: rgba(10, 10, 10, 0.55);
+    backdrop-filter: blur(6px);
+  }
+
+  /* The two lines of the button */
+  .menu-toggle span {
+    display: block;
+    width: 28px;
+    height: 2px;
+    background-color: var(--white);
+    transition: transform 0.3s;
+  }
+
+  /* When the menu is OPEN, turn the two lines into an X:
+     move each line to the middle, then rotate one each way */
+  .nav.is-open .menu-toggle span:first-child {
+    transform: translateY(4.5px) rotate(45deg);
+  }
+  .nav.is-open .menu-toggle span:last-child {
+    transform: translateY(-4.5px) rotate(-45deg);
+  }
+
+  /* The links become a full-screen black panel... */
+  .nav-links {
+    position: fixed;    /* fixed = stuck to the screen, even when scrolling */
+    inset: 0;           /* cover the whole screen */
+    z-index: 1;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1.5rem;
+    background-color: var(--black);
+
+    /* ...that's HIDDEN until the menu opens */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-1.5rem);
+    transition: opacity 0.3s, transform 0.3s, visibility 0.3s;
+  }
+
+  /* When script.js adds "is-open" to the nav, show the panel */
+  .nav.is-open .nav-links {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  /* Big, bold links inside the phone menu (7 of them, so not TOO big) */
+  .nav-links {
+    gap: 0.9rem;
+  }
+
+  .nav-links a {
+    font-size: 2.4rem;
+  }
+
+  /* Subscribe: put the email box and button on top of each other */
+  .subscribe-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Pop-up on phones: the photo becomes a short banner across the top */
+  .subscribe-popup[open] {
+    grid-template-columns: 1fr;
+    grid-template-rows: 170px auto;
+    overflow-y: auto;   /* scroll inside the pop-up if the phone screen is short */
+  }
+
+  /* On phones, fade the photo into the form BELOW it (instead of to the right) */
+  .popup-photo::before {
+    background:
+      linear-gradient(to bottom, rgba(15,15,15,0) 40%, #0f0f0f 100%),
+      linear-gradient(to top, rgba(230,59,46,0.35), rgba(230,59,46,0) 60%);
+  }
+
+  .popup-logo {
+    height: 44px;
+    left: 1.25rem;
+    bottom: 0.75rem;
+  }
+
+  .popup-body {
+    padding: 1.25rem 1.5rem 1.75rem;
+  }
+
+  /* The ✕ sits over the photo on phones: give it a dark circle so it stays visible */
+  .popup-close {
+    color: var(--white);
+    background-color: rgba(10, 10, 10, 0.55);
+    backdrop-filter: blur(6px);
+  }
+
+  /* No sliding red line on phones */
+  .nav-links a::before {
+    display: none;
+  }
+
+  /* Stop the page behind the menu from scrolling while it's open */
+  body.menu-open {
+    overflow: hidden;
+  }
+
+  /* ---------- HERO ON PHONES ---------- */
+
+  /* The nav becomes just the ☰ button, pinned to the top-right corner of the screen.
+     (transform: none matters: a transform here would break the full-screen menu) */
+  .nav {
+    top: 1.25rem;
+    right: 1.25rem;
+    left: auto;
+    transform: none;
+  }
+
+  /* Hide the side icons on phones (they're in the Contact section) */
+  .hero-socials {
+    display: none;
+  }
+
+  .hero-logo {
+    top: 1.25rem;
+    left: 1.25rem;
+  }
+
+  .hero-logo img {
+    height: 60px;
+  }
+
+  body.is-scrolled .hero-logo img {
+    height: 48px;
+  }
+
+  /* When scrolled on a phone, fade in a dark band across the top of the screen,
+     so page text scrolling underneath never clashes with the logo and ☰ button.
+     body::before adds it with CSS only (nothing in the HTML) */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5.5rem;
+    z-index: 9;   /* under the logo (11) and menu button (10) */
+    background: linear-gradient(to bottom, rgba(10,10,10,0.95) 40%, rgba(10,10,10,0));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  body.is-scrolled::before {
+    opacity: 1;
+  }
+
+  /* Phones: narrow side columns (just wide enough for the sound bars on the right),
+     so the centered text gets most of the width */
+  .hero-bottom {
+    grid-template-columns: 48px 1fr 48px;
+    align-items: end;   /* line up the sound bars with the BOTTOM line of text */
+    gap: 0.5rem;
+    padding: 0 1.25rem 1.75rem;
+  }
+
+
+
+  .section {
+    padding: 5rem 1.5rem;
+  }
+
+  .footer {
+    padding: 3rem 1.5rem 0;
+  }
+
+  .listen-grid {
+    gap: 0.75rem;
+  }
+
+  .listen-tile {
+    padding: 1.25rem 1.1rem;
+  }
+
+  .listen-name {
+    font-size: 1.3rem;
+  }
+
+  /* Video stage on phones: a smaller play button and title */
+  .video-play {
+    width: 64px;
+    height: 64px;
+  }
+
+  .video-play svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .video-cover-text {
+    left: 1rem;
+    bottom: 1rem;
+  }
+
+  .video-cover-kicker {
+    display: none;
+  }
+
+  .video-cover-meta {
+    font-size: 0.8rem;
+  }
+
+  .video-grid {
+    gap: 1.5rem 1rem;
+  }
+
+  .video-card-title {
+    font-size: 1.05rem;
+  }
+
+  /* Stack "More videos" and the YouTube link */
+  .video-more-top {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .video-more-top .subhead {
+    margin-bottom: 0.75rem;
+  }
+
+  .video-channel {
+    margin-bottom: 1.5rem;
+  }
+
+  .drop-marquee {
+    margin-bottom: 3rem;
+  }
+
+  .drop-marquee-half {
+    font-size: 1.15rem;
+  }
+
+  .drop-items {
+    gap: 0.9rem;
+    padding-bottom: 1.5rem;   /* room for the lower, tilted second card */
+  }
+
+  .drop-item {
+    padding: 1.25rem 0.85rem 0.9rem;
+  }
+
+  .drop-item-name {
+    font-size: 1.05rem;
+  }
+
+  /* Shows on phones: a narrower stub, and the Tickets button drops under the venue */
+  .show {
+    --stub: 78px;
+    grid-template-columns: var(--stub) 1fr;
+  }
+
+  .show-day {
+    font-size: 2.25rem;
+  }
+
+  .show-info {
+    padding: 1.25rem 1.1rem 0.5rem;
+  }
+
+  .show-city {
+    font-size: 1.4rem;
+  }
+
+  .show-tickets,
+  .show-soldout {
+    grid-column: 2;          /* in the 2nd column, under the city and venue */
+    justify-self: start;     /* don't stretch it full width */
+    margin: 0.5rem 1.1rem 1.25rem;
+  }
+
+  /* The date stub spans both rows (info + button) */
+  .show-date {
+    grid-row: span 2;
+  }
+
+  .shows-empty {
+    padding: 3rem 1.25rem 9rem;
+  }
+
+
+  /* Footer on phones: stack the columns, and center the bottom bar */
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  /* Phones don't have the pinned side icons, so show Follow here */
+  .footer-follow {
+    display: block;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    text-align: center;
+  }
+}

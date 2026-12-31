@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<!-- ============================================
+     THE <head>: info FOR the browser.
+     Nothing in here shows up on the page itself.
+     ============================================ -->
+<head>
+  <meta charset="UTF-8">
+  <!-- This line makes the site look right on phones -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- The text that shows in the browser tab -->
+  <title>Win | Official Site</title>
+
+  <!-- Loads a bold, heavy font from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+  <!-- Connects our style file (all the colors, sizes, layout) -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Connects our JavaScript file (makes things HAPPEN, like opening the menu).
+       "defer" means: wait until the page has loaded before running it -->
+  <script src="script.js" defer></script>
+
+  <!-- "preconnect" tells the browser to start connecting to YouTube right away,
+       before it's even needed. It shaves time off loading the video -->
+  <link rel="preconnect" href="https://www.youtube.com">
+  <link rel="preconnect" href="https://www.google.com">
+
+  <!-- YouTube's official player API: lets script.js control the background video.
+       "async" = download it right away without holding up the rest of the page -->
+  <script src="https://www.youtube.com/iframe_api" async></script>
+</head>
+
+<!-- ============================================
+     THE <body>: everything people SEE on the page.
+     ============================================ -->
+<body>
+
+  <!-- ==========================================
+       HERO: the full-screen first thing people see.
+       <header> is just a box with a meaningful name.
+       ========================================== -->
+  <header class="hero">
+
+    <!-- BACKGROUND VIDEO: "WIN - Big Dawg Freestyle" from YouTube, playing behind everything.
+
+         1. THE POSTER: a still image of the video's first shot. It shows INSTANTLY,
+            so there's never an empty screen while the video loads.
+         2. THE VIDEO: starts loading right away (it's in the HTML, not added later by script.js).
+            The video opens with ~3.5 seconds of black, and YouTube flashes a pause icon
+            during those first seconds. So the video stays invisible until its first real
+            shot (the RECORDING sign, same as the poster), then fades in over the poster.
+
+         The settings after the ? in the video link:
+           autoplay=1  start playing right away
+           mute=1      start muted, which every browser allows, so it always plays.
+                       script.js then turns the sound on right away if the browser
+                       permits it, or at the visitor's first click if it doesn't
+           controls=0  hide YouTube's play bar
+           playsinline=1   play inside the page on iPhones (not full screen)
+           enablejsapi=1   lets script.js control the video (looping, sound button)
+
+         To use a different video: replace wY783AaVIdE with the new video's ID
+         (the part after "v=" in a YouTube link) and swap images/video-poster.jpg
+         for that video's thumbnail: https://i.ytimg.com/vi/VIDEO_ID/maxresdefault.jpg -->
+    <div class="hero-video">
+      <img class="hero-poster" src="images/video-poster.jpg" alt="">
+      <iframe
+        id="hero-video-player"
+        src="https://www.youtube.com/embed/wY783AaVIdE?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1"
+        title="WIN - Big Dawg Freestyle (background video)"
+        allow="autoplay; encrypted-media"
+        tabindex="-1">
+      </iframe>
+    </div>
+
+    <!-- NAV: the menu.
+         On laptops: a vertical list down the LEFT side of the hero.
+         On phones: hidden behind the ☰ button, opening full-screen -->
+    <nav class="nav">
+
+      <!-- MOBILE MENU BUTTON (the "hamburger"): only shows on phones.
+           The two <span>s are the two lines. When the menu opens, CSS turns them into an X.
+           aria-label and aria-expanded tell screen readers what the button does
+           and whether the menu is open. script.js updates them -->
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+        <span></span>
+        <span></span>
+      </button>
+
+      <!-- The menu links. Each has a small red number matching its section number.
+           "#music" jumps to the part of the page with id="music" -->
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#music"><span class="nav-num">01</span>Music</a></li>
+        <li><a href="#video"><span class="nav-num">02</span>Video</a></li>
+        <li><a href="#shows"><span class="nav-num">03</span>Shows</a></li>
+        <li><a href="#shop"><span class="nav-num">04</span>Shop</a></li>
+        <!-- Subscribe doesn't scroll anywhere: it opens the pop-up (see script.js) -->
+        <li><a href="#subscribe" class="open-subscribe"><span class="nav-num">05</span>Subscribe</a></li>
+      </ul>
+    </nav>
+
+
+    <!-- LOGO: Win's logo, pinned to the top-left corner of the screen. It's the HOME button.
+         It's inside the <h1> because it's the main title of the page.
+         The alt="Win" text is what Google and screen readers "read" -->
+    <h1 class="hero-logo">
+      <!-- HOME BUTTON: href="#" means "the very top of the page".
+           The logo is pinned to the screen, so it works from anywhere -->
+      <a href="#" aria-label="Win, back to top"><img src="images/win-logo.webp" alt="Win"></a>
+    </h1>
+
+
+    <!-- RIGHT SIDE: social icons stacked vertically.
+         The icons come from Simple Icons (free brand icons). In each link,
+         the part after the last / is the color: f2f0eb is our off-white -->
+    <ul class="hero-socials">
+      <li><a href="https://www.instagram.com/win._/" target="_blank" rel="noopener" aria-label="Instagram">
+        <img src="https://cdn.simpleicons.org/instagram/f2f0eb" alt=""></a></li>
+      <li><a href="https://twitter.com/Win_BX" target="_blank" rel="noopener" aria-label="X / Twitter">
+        <img src="https://cdn.simpleicons.org/x/f2f0eb" alt=""></a></li>
+      <li><a href="https://www.youtube.com/@winnevalose" target="_blank" rel="noopener" aria-label="YouTube">
+        <img src="https://cdn.simpleicons.org/youtube/f2f0eb" alt=""></a></li>
+      <li><a href="https://open.spotify.com/artist/3VUzYBhX3Rnd5zAcQ152XD" target="_blank" rel="noopener" aria-label="Spotify">
+        <img src="https://cdn.simpleicons.org/spotify/f2f0eb" alt=""></a></li>
+      <li><a href="https://music.apple.com/us/artist/win/1309693508" target="_blank" rel="noopener" aria-label="Apple Music">
+        <img src="https://cdn.simpleicons.org/applemusic/f2f0eb" alt=""></a></li>
+      <li><a href="https://soundcloud.com/win-9" target="_blank" rel="noopener" aria-label="SoundCloud">
+        <img src="https://cdn.simpleicons.org/soundcloud/f2f0eb" alt=""></a></li>
+    </ul>
+
+
+    <!-- BOTTOM BAR: the sound control in the bottom-right corner -->
+    <div class="hero-bottom">
+
+
+      <!-- SOUND CONTROL: just three equalizer bars (see script.js).
+           Dim and flat = muted. Red and bouncing = sound on.
+           The small label only appears when you hover over it -->
+      <button class="sound-toggle" aria-pressed="false" aria-label="Turn sound on">
+        <span class="sound-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="sound-text">Sound Off</span>
+      </button>
+
+    </div>
+
+  </header>
+
+
+  <!-- ==========================================
+       MUSIC SECTION
+       id="music" is the target for the "Music" menu link
+       ========================================== -->
+  <section class="section" id="music">
+
+    <div class="section-header">
+      <span class="section-number">01</span>
+      <h2 class="section-title" data-text="Music">Music</h2>
+    </div>
+
+
+    <!-- ---------- FEATURE: photo + "Press Play" + Apple Music player ---------- -->
+    <div class="music-feature">
+
+      <!-- WIN'S PHOTO (his Spotify artist photo).
+           The wrapper holds the red frame behind it, like the logo/badge tricks elsewhere -->
+      <div class="music-photo-wrap">
+        <img class="music-photo" src="images/win-photo.jpg" alt="Win on stage under purple lights">
+        <!-- A small "live" tag in the corner of the photo -->
+        <span class="music-tag"><span class="live-dot"></span>Streaming now</span>
+      </div>
+
+      <div class="music-info">
+        <p class="music-kicker">Official discography</p>
+        <h3 class="music-headline">Press Play</h3>
+        <p class="music-copy">
+          Three albums and a run of singles, straight from Apple Music.
+          Pick any release below to play it here.
+        </p>
+
+        <!-- APPLE MUSIC PLAYER: an <iframe> shows one of Win's official releases from Apple Music.
+             It starts on his latest album, Project Mayhem. Clicking a cover in "Releases"
+             below swaps in that release (see script.js).
+             "sandbox" limits what the player is allowed to do on our page (Apple's recommended settings) -->
+        <p class="music-now">In the player: <span class="music-now-title">Project Mayhem</span></p>
+        <iframe
+          class="apple-player"
+          src="https://embed.music.apple.com/us/album/project-mayhem/1526894370?theme=dark"
+          height="450"
+          allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
+          sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
+          loading="lazy"
+          title="Win on Apple Music">
+        </iframe>
+      </div>
+
+    </div>
+
+
+    <!-- ---------- RELEASES: Win's official albums and singles ----------
+         A 3D carousel. Clicking a side cover brings it to the front. Clicking the FRONT cover
+         (or "Play this release") loads it into the Apple Music player above.
+         To add a new release: put its cover in images/covers/, copy a whole
+         <button class="release-card"> ... </button> block, and change the Apple Music
+         address (data-embed), the image, the title, and the year. -->
+    <div class="releases">
+      <p class="subhead">Releases</p>
+
+      <!-- Decoration behind the covers: a blurry glow made from the front cover,
+           and its title in giant outlined letters. script.js fills in both -->
+      <div class="release-glow" aria-hidden="true"></div>
+      <div class="release-ticker" aria-hidden="true"><div class="release-ticker-track"></div></div>
+
+      <div class="release-stage">
+        <button class="release-card" data-embed="https://embed.music.apple.com/us/album/goodnight-single/1689842467?theme=dark" data-title="Goodnight">
+          <img src="images/covers/goodnight.jpg" alt="Goodnight cover art" loading="lazy">
+          <span class="release-name">Goodnight</span>
+          <span class="release-year">Single · 2023</span>
+        </button>
+
+        <button class="release-card" data-embed="https://embed.music.apple.com/us/album/bigg-up-single/1575113018?theme=dark" data-title="Bigg Up">
+          <img src="images/covers/bigg-up.jpg" alt="Bigg Up cover art" loading="lazy">
+          <span class="release-name">Bigg Up</span>
+          <span class="release-year">Single · 2021</span>
+        </button>
+
+        <button class="release-card" data-embed="https://embed.music.apple.com/us/album/k-g-single/1568826620?theme=dark" data-title="K.G.">
+          <img src="images/covers/kg.jpg" alt="K.G. cover art" loading="lazy">
+          <span class="release-name">K.G.</span>
+          <span class="release-year">Single · 2021</span>
+        </button>
+
+        <button class="release-card" data-embed="https://embed.music.apple.com/us/album/project-mayhem/1526894370?theme=dark" data-title="Project Mayhem">
+          <img src="images/covers/project-mayhem.jpg" alt="Project Mayhem cover art" loading="lazy">
+          <span class="release-name">Project Mayhem</span>
+          <span class="release-year">Album · 2020</span>
+        </button>
+
+        <button class="release-card" data-embed="https://embed.music.apple.com/us/album/alternate-side/1483101041?theme=dark" data-title="Alternate Side">
+          <img src="images/covers/alternate-side.jpg" alt="Alternate Side cover art" loading="lazy">
+          <span class="release-name">Alternate Side</span>
+          <span class="release-year">Album · 2019</span>
+        </button>
+
+        <button class="release-card" data-embed="https://embed.music.apple.com/us/album/wolf-in-sheeps-clothing/1485008711?theme=dark" data-title="Wolf in Sheep's Clothing">
+          <img src="images/covers/wolf-in-sheeps-clothing.jpg" alt="Wolf in Sheep's Clothing cover art" loading="lazy">
+          <span class="release-name">Wolf in Sheep's Clothing</span>
+          <span class="release-year">Album · 2017</span>
+        </button>
+      </div>
+
+      <!-- Arrows, and the front cover's name. aria-live = screen readers announce changes -->
+      <div class="release-bar">
+        <button class="release-arrow" data-step="-1" aria-label="Previous release">←</button>
+        <div class="release-caption" aria-live="polite">
+          <p class="release-caption-title"></p>
+          <p class="release-caption-meta"></p>
+        </div>
+        <button class="release-arrow" data-step="1" aria-label="Next release">→</button>
+      </div>
+      <button class="btn btn-primary release-play">Play this release</button>
+    </div>
+
+
+    <!-- ---------- LISTEN EVERYWHERE: one tile per platform ----------
+         Each tile is a link. The icons come from Simple Icons (like the side icons) -->
+    <div class="listen">
+      <p class="subhead">Listen everywhere</p>
+
+      <div class="listen-grid">
+        <a class="listen-tile" href="https://open.spotify.com/artist/3VUzYBhX3Rnd5zAcQ152XD" target="_blank" rel="noopener">
+          <img src="https://cdn.simpleicons.org/spotify/f2f0eb" alt="">
+          <span class="listen-name">Spotify</span>
+          <span class="listen-go">Listen ↗</span>
+        </a>
+        <a class="listen-tile" href="https://music.apple.com/us/artist/win/1309693508" target="_blank" rel="noopener">
+          <img src="https://cdn.simpleicons.org/applemusic/f2f0eb" alt="">
+          <span class="listen-name">Apple Music</span>
+          <span class="listen-go">Listen ↗</span>
+        </a>
+        <a class="listen-tile" href="https://www.youtube.com/@winnevalose" target="_blank" rel="noopener">
+          <img src="https://cdn.simpleicons.org/youtube/f2f0eb" alt="">
+          <span class="listen-name">YouTube</span>
+          <span class="listen-go">Watch ↗</span>
+        </a>
+        <a class="listen-tile" href="https://soundcloud.com/win-9" target="_blank" rel="noopener">
+          <img src="https://cdn.simpleicons.org/soundcloud/f2f0eb" alt="">
+          <span class="listen-name">SoundCloud</span>
+          <span class="listen-go">Listen ↗</span>
+        </a>
+      </div>
+    </div>
+
+
+
+
+  </section>
+
+
+  <!-- ==========================================
+       VIDEO SECTION
+       id="video" is the target for the "Video" menu link
+       ========================================== -->
+  <section class="section" id="video">
+
+    <div class="section-header">
+      <span class="section-number">02</span>
+      <h2 class="section-title" data-text="Video">Video</h2>
+    </div>
+
+
+    <!-- ---------- THE STAGE: the big featured video ----------
+         It starts as a COVER (a poster image + play button), NOT a YouTube player.
+         Clicking it swaps in the real YouTube player and starts it (see script.js).
+         That keeps the page fast and the design clean, with no YouTube title bar or logo. -->
+    <div class="video-stage">
+      <button class="video-cover" data-video="wY783AaVIdE" aria-label="Play Big Dawg Freestyle">
+        <img class="video-cover-img" src="images/video-poster.jpg" alt="">
+        <!-- The red play button. The triangle is drawn with SVG (shapes written as code) -->
+        <span class="video-play" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </span>
+        <span class="video-cover-text">
+          <span class="video-cover-kicker">Featured</span>
+          <span class="video-cover-title">Big Dawg Freestyle</span>
+          <span class="video-cover-meta">Freestyle · 2026</span>
+        </span>
+      </button>
+    </div>
+
+
+    <!-- ---------- MORE VIDEOS: click one to play it on the stage above ----------
+         Each card is a button with the video's YouTube ID in data-video="...".
+         (The ID is the part after "v=" in a YouTube link.)
+         To add a video: copy a whole <button class="video-card"> ... </button> block,
+         then change the ID (in data-video AND in the image link), the title, and the meta. -->
+    <div class="video-more-block">
+      <div class="video-more-top">
+        <p class="subhead">More videos</p>
+        <a class="video-channel" href="https://www.youtube.com/@winnevalose" target="_blank" rel="noopener">All videos on YouTube ↗</a>
+      </div>
+
+      <div class="video-grid">
+        <button class="video-card" data-video="U7wGL7PuFFg" data-title="One Punch Freestyle" data-meta="Freestyle · 2026">
+          <span class="video-thumb">
+            <img src="https://i.ytimg.com/vi/U7wGL7PuFFg/hqdefault.jpg" alt="" loading="lazy">
+          </span>
+          <span class="video-card-title">One Punch Freestyle</span>
+          <span class="video-card-meta">Freestyle · 2026</span>
+        </button>
+
+        <button class="video-card" data-video="wY783AaVIdE" data-title="Big Dawg Freestyle" data-meta="Freestyle · 2026">
+          <span class="video-thumb">
+            <img src="https://i.ytimg.com/vi/wY783AaVIdE/hqdefault.jpg" alt="" loading="lazy">
+          </span>
+          <span class="video-card-title">Big Dawg Freestyle</span>
+          <span class="video-card-meta">Freestyle · 2026</span>
+        </button>
+
+        <button class="video-card" data-video="bzlVES2b8ws" data-title="Goodnight" data-meta="Official Video · 2023">
+          <span class="video-thumb">
+            <img src="https://i.ytimg.com/vi/bzlVES2b8ws/hqdefault.jpg" alt="" loading="lazy">
+          </span>
+          <span class="video-card-title">Goodnight</span>
+          <span class="video-card-meta">Official Video · 2023</span>
+        </button>
+
+        <button class="video-card" data-video="FQayf_lSPEU" data-title="Bigg Up" data-meta="Official Video · 2021">
+          <span class="video-thumb">
+            <img src="https://i.ytimg.com/vi/FQayf_lSPEU/hqdefault.jpg" alt="" loading="lazy">
+          </span>
+          <span class="video-card-title">Bigg Up</span>
+          <span class="video-card-meta">Official Video · 2021</span>
+        </button>
+
+        <button class="video-card" data-video="ZEl8pNUald4" data-title="YaYa" data-meta="Video · 2021">
+          <span class="video-thumb">
+            <img src="https://i.ytimg.com/vi/ZEl8pNUald4/hqdefault.jpg" alt="" loading="lazy">
+          </span>
+          <span class="video-card-title">YaYa</span>
+          <span class="video-card-meta">Video · 2021</span>
+        </button>
+
+        <button class="video-card" data-video="Y9AA7ZsNvZE" data-title="K.G." data-meta="Official Video · 2021">
+          <span class="video-thumb">
+            <img src="https://i.ytimg.com/vi/Y9AA7ZsNvZE/hqdefault.jpg" alt="" loading="lazy">
+          </span>
+          <span class="video-card-title">K.G.</span>
+          <span class="video-card-meta">Official Video · 2021</span>
+        </button>
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- ==========================================
+       SHOWS SECTION
+       id="shows" is the target for the "Shows" menu link
+       ========================================== -->
+  <section class="section" id="shows">
+
+    <div class="section-header">
+      <span class="section-number">03</span>
+      <h2 class="section-title" data-text="Shows">Shows</h2>
+    </div>
+
+    <!-- "Upcoming dates" + how many (script.js counts them) -->
+    <div class="shows-top">
+      <p class="subhead">Upcoming dates</p>
+      <p class="shows-count"></p>
+    </div>
+
+    <!-- THE SHOW LIST: each <li class="show"> is one show, styled like a ticket.
+
+         HOW TO ADD A SHOW: copy a whole <li class="show"> ... </li> block and change:
+           - datetime="YEAR-MONTH-DAY": that's ALL you type for the date.
+             script.js fills in the month, day and weekday by itself
+           - the city, the venue, and the ticket link (href="...")
+         Shows are sorted by date automatically, and PAST shows hide themselves.
+
+         SOLD OUT: add "is-soldout" to the class, and swap the Tickets link for
+           <span class="show-soldout">Sold Out</span>
+
+         With no shows in the list, a "No dates announced yet" message appears automatically. -->
+    <ul class="shows-list">
+      <!-- No shows right now. Add one by pasting this block here and filling it in:
+
+      <li class="show">
+        <time class="show-date" datetime="2027-01-31"></time>
+        <div class="show-info">
+          <p class="show-city">City, ST</p>
+          <p class="show-venue">Venue Name</p>
+        </div>
+        <a href="TICKET LINK" class="show-tickets" target="_blank" rel="noopener">Tickets ↗</a>
+      </li>
+      -->
+    </ul>
+
+    <!-- A line under the list for promoters and venues -->
+    <p class="shows-note">
+      Want Win at your venue or event? <a href="mailto:bookwinfromthebx@gmail.com">Book him →</a>
+    </p>
+
+    <!-- NO SHOWS YET: hidden while there are shows. script.js shows it when the list is empty.
+         "Get notified" opens the Subscribe pop-up (because of class="open-subscribe") -->
+    <div class="shows-empty" hidden>
+      <p class="shows-empty-title">No dates<br>announced yet</p>
+      <p class="shows-empty-text">New shows are being booked. Get the dates before anyone else.</p>
+      <div class="shows-empty-actions">
+        <a href="#subscribe" class="btn btn-primary open-subscribe">Get notified</a>
+        <a href="mailto:bookwinfromthebx@gmail.com" class="btn btn-outline">Book Win</a>
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- ==========================================
+       SHOP SECTION
+       id="shop" is the target for the "Shop" menu link.
+       No store yet, so this is a "first drop coming soon" teaser.
+       When the store is live: swap the "Notify me" button's link for the store link,
+       and the concept previews for real product photos.
+       ========================================== -->
+  <section class="section" id="shop">
+
+    <div class="section-header">
+      <span class="section-number">04</span>
+      <h2 class="section-title" data-text="Shop">Shop</h2>
+    </div>
+
+    <!-- SCROLLING BANNER. The text is written twice (two identical halves):
+         the animation slides it left by exactly one half, then starts over,
+         so it looks like one endless strip. aria-hidden: screen readers skip it -->
+    <div class="drop-marquee" aria-hidden="true">
+      <div class="drop-marquee-track">
+        <div class="drop-marquee-half"><span>Drop 001</span><span class="drop-dot">●</span><span>Coming soon</span><span class="drop-dot">●</span><span>Drop 001</span><span class="drop-dot">●</span><span>Coming soon</span><span class="drop-dot">●</span><span>Drop 001</span><span class="drop-dot">●</span><span>Coming soon</span><span class="drop-dot">●</span><span>Drop 001</span><span class="drop-dot">●</span><span>Coming soon</span><span class="drop-dot">●</span></div>
+        <div class="drop-marquee-half"><span>Drop 001</span><span class="drop-dot">●</span><span>Coming soon</span><span class="drop-dot">●</span><span>Drop 001</span><span class="drop-dot">●</span><span>Coming soon</span><span class="drop-dot">●</span><span>Drop 001</span><span class="drop-dot">●</span><span>Coming soon</span><span class="drop-dot">●</span><span>Drop 001</span><span class="drop-dot">●</span><span>Coming soon</span><span class="drop-dot">●</span></div>
+      </div>
+    </div>
+
+    <div class="drop">
+
+      <div class="drop-info">
+        <p class="drop-kicker">Official merch · Drop 001</p>
+        <h3 class="drop-title">Coming<br>soon</h3>
+        <p class="drop-text">
+          The first official Win merch is on the way. Tees, hoodies, and more.
+          Get on the list and be first in line when it drops.
+        </p>
+        <div class="drop-actions">
+          <!-- class="open-subscribe" makes this open the Subscribe pop-up -->
+          <a href="#subscribe" class="btn btn-primary open-subscribe">Notify me</a>
+          <a href="https://www.instagram.com/win._/" class="btn btn-outline" target="_blank" rel="noopener">Updates on Instagram ↗</a>
+        </div>
+      </div>
+
+      <!-- CONCEPT PREVIEWS: a tee and a hoodie drawn with SVG (shapes written as code),
+           with Win's logo placed on the chest. They're labeled "Concept preview"
+           so nobody mistakes them for products you can buy yet. -->
+      <div class="drop-items">
+
+        <figure class="drop-item">
+          <div class="garment garment-tee">
+            <svg viewBox="0 0 200 220" aria-hidden="true">
+              <!-- the T-shirt's outline -->
+              <path class="garment-body" d="M62 12 L82 5 Q100 24 118 5 L138 12 L190 42 L172 82 L150 72 L150 212 L50 212 L50 72 L28 82 L10 42 Z"/>
+              <!-- the collar -->
+              <path class="garment-line" d="M82 5 Q100 24 118 5"/>
+            </svg>
+            <img class="garment-logo" src="images/win-logo.webp" alt="">
+          </div>
+          <figcaption>
+            <span class="drop-item-name">Logo Tee</span>
+            <span class="drop-item-tag">Concept preview</span>
+          </figcaption>
+        </figure>
+
+        <figure class="drop-item">
+          <div class="garment garment-hoodie">
+            <svg viewBox="0 0 200 230" aria-hidden="true">
+              <!-- the hoodie's outline (with the hood on top) -->
+              <path class="garment-body" d="M66 24 Q100 -8 134 24 L152 30 L192 74 L178 166 L156 156 L154 222 L46 222 L44 156 L22 166 L8 74 L48 30 Z"/>
+              <!-- the inside of the hood -->
+              <path class="garment-hood" d="M76 26 Q100 44 124 26 Q120 56 100 62 Q80 56 76 26 Z"/>
+              <!-- the drawstrings -->
+              <path class="garment-line" d="M92 60 L90 92 M108 60 L110 92"/>
+              <!-- the front pocket -->
+              <path class="garment-line" d="M68 168 L132 168 L142 206 L58 206 Z"/>
+            </svg>
+            <img class="garment-logo" src="images/win-logo.webp" alt="">
+          </div>
+          <figcaption>
+            <span class="drop-item-name">Logo Hoodie</span>
+            <span class="drop-item-tag">Concept preview</span>
+          </figcaption>
+        </figure>
+
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- ==========================================
+       FOOTER: the closing section at the very bottom
+       ========================================== -->
+  <footer class="footer">
+
+    <!-- 1. COLUMNS: booking, socials (phones only), label -->
+    <div class="footer-grid">
+
+      <div class="footer-col">
+        <p class="footer-heading">Booking</p>
+        <!-- Booking email (also used in the Shows section) -->
+        <a class="footer-email" href="mailto:bookwinfromthebx@gmail.com">bookwinfromthebx@gmail.com</a>
+      </div>
+
+      <!-- FOLLOW: only shows on phones. On bigger screens the social icons
+           are already pinned on the right side, so they'd be here twice -->
+      <div class="footer-col footer-follow">
+        <p class="footer-heading">Follow</p>
+        <ul class="footer-socials">
+          <li><a href="https://www.instagram.com/win._/" target="_blank" rel="noopener" aria-label="Instagram"><img src="https://cdn.simpleicons.org/instagram/f2f0eb" alt=""></a></li>
+          <li><a href="https://twitter.com/Win_BX" target="_blank" rel="noopener" aria-label="X / Twitter"><img src="https://cdn.simpleicons.org/x/f2f0eb" alt=""></a></li>
+          <li><a href="https://www.youtube.com/@winnevalose" target="_blank" rel="noopener" aria-label="YouTube"><img src="https://cdn.simpleicons.org/youtube/f2f0eb" alt=""></a></li>
+          <li><a href="https://open.spotify.com/artist/3VUzYBhX3Rnd5zAcQ152XD" target="_blank" rel="noopener" aria-label="Spotify"><img src="https://cdn.simpleicons.org/spotify/f2f0eb" alt=""></a></li>
+          <li><a href="https://music.apple.com/us/artist/win/1309693508" target="_blank" rel="noopener" aria-label="Apple Music"><img src="https://cdn.simpleicons.org/applemusic/f2f0eb" alt=""></a></li>
+          <li><a href="https://soundcloud.com/win-9" target="_blank" rel="noopener" aria-label="SoundCloud"><img src="https://cdn.simpleicons.org/soundcloud/f2f0eb" alt=""></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <p class="footer-heading">Label</p>
+        <!-- The label's logo, on a light badge so its black vinyl shows up on our black page -->
+        <div class="footer-label">
+          <span class="label-badge">
+            <img src="images/buildin-records.webp" alt="Buildin Records logo">
+          </span>
+          <span>Buildin Records</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 2. THE BOTTOM BAR -->
+    <div class="footer-bottom">
+      <img src="images/win-logo.webp" alt="Win" class="footer-logo">
+      <!-- &copy; is a code that shows the © symbol -->
+      <p>&copy; 2026 Win. All rights reserved.</p>
+      <a href="#" class="footer-top">Back to top <span class="footer-top-arrow">↑</span></a>
+    </div>
+
+    <!-- 3. A GIANT outlined "WIN" across the very bottom, cut off by the edge (just decoration) -->
+    <p class="footer-wordmark" aria-hidden="true">Win</p>
+
+  </footer>
+
+
+  <!-- ==========================================
+       SUBSCRIBE POP-UP
+       <dialog> is HTML's built-in pop-up box. It stays hidden until script.js opens it
+       (when someone clicks "Subscribe" in the menu). It closes with the ✕ button,
+       the Escape key, or a click on the dark area around it.
+       ========================================== -->
+  <dialog class="subscribe-popup" id="subscribe-popup" aria-labelledby="subscribe-title">
+
+    <button class="popup-close" aria-label="Close">✕</button>
+
+    <!-- LEFT: Win's photo, with his logo in the corner -->
+    <div class="popup-photo">
+      <img src="images/win-photo.jpg" alt="" class="popup-photo-img">
+      <img src="images/win-logo.webp" alt="" class="popup-logo">
+    </div>
+
+    <!-- RIGHT: the pitch and the form -->
+    <div class="popup-body">
+      <p class="popup-kicker">Win · Mailing list</p>
+      <h2 class="popup-title" id="subscribe-title">Get it<br>first</h2>
+
+      <!-- What fans get for signing up -->
+      <ul class="popup-perks">
+        <li>New music before anyone else</li>
+        <li>Show dates and presale tickets</li>
+        <li>First dibs on merch drops</li>
+      </ul>
+
+      <!-- THE SIGNUP FORM, connected to Kit (kit.com), the newsletter service that saves the emails.
+           data-endpoint="" holds the Kit form's address:
+           in Kit → your form → Publish/Embed → HTML, it's the action="..." link
+           (it looks like https://app.kit.com/forms/1234567/subscriptions).
+           While it's empty, script.js shows a "not switched on yet" message instead of losing emails -->
+      <form class="subscribe-form" data-endpoint="https://app.kit.com/forms/10414069/subscriptions">
+        <!-- <label> tells screen readers what the box is for. "visually-hidden" hides it on screen -->
+        <label for="subscribe-email" class="visually-hidden">Email address</label>
+        <!-- name="email_address" is the name Kit expects for the email field -->
+        <input type="email" id="subscribe-email" name="email_address" placeholder="Your email" required autocomplete="email">
+        <button type="submit" class="btn btn-primary">Sign me up</button>
+      </form>
+
+      <!-- Messages after signing up appear here. aria-live makes screen readers announce them -->
+      <p class="subscribe-note" aria-live="polite">No spam. Unsubscribe anytime.</p>
+    </div>
+
+  </dialog>
+
+</body>
+</html>
