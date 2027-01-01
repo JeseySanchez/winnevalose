@@ -72,6 +72,7 @@ let bufferTimer;   // a short wait before dipping to dark while the video loads
 // Connect to the video that's already on the page
 function connectToVideo() {
   player = new YT.Player('hero-video-player', {
+    host: 'https://www.youtube-nocookie.com',   // must match the video's link in index.html
     events: {
       onReady: startWatching,
       onStateChange: onPlayerStateChange
@@ -440,7 +441,7 @@ const videoCards = document.querySelectorAll('.video-card');
 // autoplay=1 is allowed here WITH sound, because the visitor clicked to start it
 function playOnStage(videoId) {
   videoStage.innerHTML =
-    '<iframe src="https://www.youtube.com/embed/' + videoId + '?autoplay=1&rel=0&playsinline=1"' +
+    '<iframe src="https://www.youtube-nocookie.com/embed/' + videoId + '?autoplay=1&rel=0&playsinline=1"' +
     ' title="Win video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
 
   // Mark which card is playing (and un-mark the rest)

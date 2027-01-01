@@ -28,6 +28,7 @@
   <!-- "preconnect" tells the browser to start connecting to YouTube right away,
        before it's even needed. It shaves time off loading the video -->
   <link rel="preconnect" href="https://www.youtube.com">
+  <link rel="preconnect" href="https://www.youtube-nocookie.com">
   <link rel="preconnect" href="https://www.google.com">
 
   <!-- YouTube's official player API: lets script.js control the background video.
@@ -55,6 +56,9 @@
             during those first seconds. So the video stays invisible until its first real
             shot (the RECORDING sign, same as the poster), then fades in over the poster.
 
+         The link uses youtube-nocookie.com, YouTube's own privacy player. It doesn't use the
+         visitor's YouTube cookies. With the regular player, this video wouldn't load in some browsers.
+
          The settings after the ? in the video link:
            autoplay=1  start playing right away
            mute=1      start muted, which every browser allows, so it always plays.
@@ -71,7 +75,7 @@
       <img class="hero-poster" src="images/video-poster.jpg" alt="">
       <iframe
         id="hero-video-player"
-        src="https://www.youtube.com/embed/wY783AaVIdE?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1"
+        src="https://www.youtube-nocookie.com/embed/wY783AaVIdE?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1"
         title="WIN - Big Dawg Freestyle (background video)"
         allow="autoplay; encrypted-media"
         tabindex="-1">
